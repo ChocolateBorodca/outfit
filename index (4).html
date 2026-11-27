@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>FitBuilder — Мой гардероб</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            margin: 0;
+            padding: 12px;
+            background-color: var(--tg-theme-bg-color, #f4f4f6);
+            color: var(--tg-theme-text-color, #1c1c1e);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .tabs {
+            display: flex;
+            width: 100%;
+            max-width: 400px;
+            background: var(--tg-theme-secondary-bg-color, #e5e5ea);
+            border-radius: 12px;
+            padding: 4px;
+            margin-bottom: 12px;
+        }
+        .tab-btn {
+            flex: 1;
+            padding: 8px;
+            border: none;
+            border-radius: 9px;
+            background: transparent;
+            color: var(--tg-theme-text-color, #1c1c1e);
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        .tab-btn.active {
+            background: var(--tg-theme-button-color, #007aff);
+            color: var(--tg-theme-button-text-color, #ffffff);
+        }
+        .section {
+            display: none;
+            width: 100%;
+            max-width: 400px;
+            flex-direction: column;
+            align-items: center;
+        }
+        .section.active {
+            display: flex;
+        }
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 10px;
+            justify-content: center;
+            width: 100%;
+        }
+        button, input[type="date"], label.upload-btn {
+            padding: 10px 12px;
+            border-radius: 10px;
+            border: 1px solid var(--tg-theme-hint-color, #d1d1d6);
+            background: var(--tg-theme-secondary-bg-color, #fff);
+            color: var(--tg-theme-text-color, #000);
+            font-size: 14px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+        label.upload-btn, .primary-btn {
+            background: var(--tg-theme-button-color, #007aff);
+            color: var(--tg-theme-button-text-color, #ffffff);
+            border: none;
+        }
+        input[type="file"] { display: none; }
+        #canvas-container {
+            position: relative;
+            width: 100%;
+            height: 460px;
+            background: #ffffff;
+            border-radius: 16px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            overflow: hidden;
+            touch-action: none;
+        }
+        .cloth-item {
+            position: absolute;
+            cursor: grab;
+            user-select: none;
+            transform-origin: center center;
+        }
+        .cloth-item.selected {
+            outline: 2px dashed var(--tg-theme-button-color, #007aff);
+        }
+        .item-controls {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 6px;
+            margin-top: 10px;
+        }
+        .wardrobe-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            width: 100%;
+            margin-top: 12px;
+        }
+        .wardrobe-card {
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            position: relative;
+        }
+        .wardrobe-card img {
+            width: 100%;
+            height: 95px;
+            object-fit: contain;
+            cursor: pointer;
+        }
+        .wardrobe-card .card-actions {
+            display: flex;
+            gap: 4px;
+            margin-top: 6px;
+            width: 100%;
+        }
+        .wardrobe-card button {
+            flex: 1;
+            padding: 5px;
+            font-size: 11px;
+        }
+        .saved-fits {
+            margin-top: 16px;
+            width: 100%;
+        }
+        .fit-card {
+            background: var(--tg-theme-secondary-bg-color, #fff);
+            padding: 10px 12px;
+            border-radius: 10px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .hint {
+            font-size: 12px;
+            color: var(--tg-theme-hint-color, #8e8e93);
+            text-align: center;
+            margin: 6px 0;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('builder')">🎨 Холст и фиты</button>
+        <button class="tab-btn" onclick="switchTab('wardrobe')">👕 Мой шкаф</button>
+    </div>
+
+    <!-- ВКЛАДКА 1: ХОЛСТ -->
+    <div id="tab-builder" class="section active">
+        <div class="controls">
+            <button class="primary-btn" onclick="switchTab('wardrobe')">+ Из шкафа</button>
+            <input type="date" id="fit-date">
+            <button onclick="saveFit()">💾 Сохранить</button>
+        </div>
+
+        <div id="canvas-container"></div>
+
+        <div class="item-controls">
+            <button onclick="scaleSelected(1.12)">🔍+</button>
+            <button onclick="scaleSelected(0.88)">🔍-</button>
+            <button onclick="rotateSelected(15)">🔄</button>
+            <button onclick="bringToFront()">⬆️ Слой</button>
+            <button onclick="removeBgSelected()">✂️ Без фона</button>
+            <button onclick="deleteSelected()" style="color: #ff3b30;">🗑</button>
+        </div>
+
+        <div class="saved-fits">
+            <h4>📅 Запланированные фиты</h4>
+            <div id="fits-list"></div>
+        </div>
+    </div>
+
+    <!-- ВКЛАДКА 2: ШКАФ -->
+    <div id="tab-wardrobe" class="section">
+        <div class="controls">
+            <label class="upload-btn">
+                📸 Загрузить вещь в шкаф
+                <input type="file" id="upload-wardrobe" accept="image/*" multiple>
+            </label>
+        </div>
+        <div class="hint">Совет: нажми «✂️» под вещью, чтобы убрать однотонный фон, или «На холст», чтобы собрать образ.</div>
+        <div id="wardrobe-grid" class="wardrobe-grid"></div>
+    </div>
+
+    <script>
+        const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+        if (tg) {
+            tg.ready();
+            tg.expand();
+        }
+
+        const container = document.getElementById('canvas-container');
+        const dateInput = document.getElementById('fit-date');
+        let selectedItem = null;
+        let topZIndex = 1;
+
+        dateInput.valueAsDate = new Date();
+
+        // Переключение вкладок
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-btn').forEach((btn, idx) => {
+                btn.classList.toggle('active', (tabName === 'builder' && idx === 0) || (tabName === 'wardrobe' && idx === 1));
+            });
+            document.getElementById('tab-builder').classList.toggle('active', tabName === 'builder');
+            document.getElementById('tab-wardrobe').classList.toggle('active', tabName === 'wardrobe');
+        }
+
+        // Работа с IndexedDB для хранения картинок без ограничения 5MB
+        let db;
+        const request = indexedDB.open('WardrobeDB', 1);
+        request.onupgradeneeded = (e) => {
+            db = e.target.result;
+            if (!db.objectStoreNames.contains('clothes')) {
+                db.createObjectStore('clothes', { keyPath: 'id', autoIncrement: true });
+            }
+            if (!db.objectStoreNames.contains('fits')) {
+                db.createObjectStore('fits', { keyPath: 'date' });
+            }
+        };
+        request.onsuccess = (e) => {
+            db = e.target.result;
+            renderWardrobe();
+            renderFitsList();
+        };
+
+        // Загрузка новых вещей в шкаф
+        document.getElementById('upload-wardrobe').addEventListener('change', (e) => {
+            const files = Array.from(e.target.files);
+            files.forEach(file => {
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const canvas = document.createElement('canvas');
+                        const maxDim = 650;
+                        let w = img.width, h = img.height;
+                        if (w > maxDim || h > maxDim) {
+                            if (w > h) { h *= maxDim / w; w = maxDim; }
+                            else { w *= maxDim / h; h = maxDim; }
+                        }
+                        canvas.width = w;
+                        canvas.height = h;
+                        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                        const dataUrl = canvas.toDataURL('image/png');
+
+                        const tx = db.transaction('clothes', 'readwrite');
+                        tx.objectStore('clothes').add({ src: dataUrl });
+                        tx.oncomplete = () => renderWardrobe();
+                    };
+                    img.src = event.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+            e.target.value = '';
+        });
+
+        function renderWardrobe() {
+            const grid = document.getElementById('wardrobe-grid');
+            grid.innerHTML = '';
+            const tx = db.transaction('clothes', 'readonly');
+            tx.objectStore('clothes').getAll().onsuccess = (e) => {
+                const items = e.target.result;
+                items.forEach(item => {
+                    const card = document.createElement('div');
+                    card.className = 'wardrobe-card';
+                    card.innerHTML = `
+                        <img src="${item.src}" onclick="addToCanvasFromWardrobe(${item.id})">
+                        <div class="card-actions">
+                            <button onclick="addToCanvasFromWardrobe(${item.id})">+ Холст</button>
+                            <button onclick="removeBgInWardrobe(${item.id})">✂️</button>
+                            <button onclick="deleteFromWardrobe(${item.id})" style="color:#ff3b30;">🗑</button>
+                        </div>
+                    `;
+                    grid.appendChild(card);
+                });
+            };
+        }
+
+        function addToCanvasFromWardrobe(id) {
+            const tx = db.transaction('clothes', 'readonly');
+            tx.objectStore('clothes').get(id).onsuccess = (e) => {
+                const item = e.target.result;
+                if (item) {
+                    createClothElement(item.src, 80, 60, 160, 0, ++topZIndex);
+                    switchTab('builder');
+                }
+            };
+        }
+
+        function deleteFromWardrobe(id) {
+            const tx = db.transaction('clothes', 'readwrite');
+            tx.objectStore('clothes').delete(id);
+            tx.oncomplete = () => renderWardrobe();
+        }
+
+        function removeBgInWardrobe(id) {
+            const tx = db.transaction('clothes', 'readonly');
+            tx.objectStore('clothes').get(id).onsuccess = (e) => {
+                const item = e.target.result;
+                if (!item) return;
+                stripBackground(item.src, (newSrc) => {
+                    const updateTx = db.transaction('clothes', 'readwrite');
+                    updateTx.objectStore('clothes').put({ id: id, src: newSrc });
+                    updateTx.oncomplete = () => renderWardrobe();
+                });
+            };
+        }
+
+        // Умное удаление фона с краёв (Flood Fill от углов, чтобы не съедать светлые детали внутри вещи)
+        function stripBackground(src, callback) {
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            const img = new Image();
+            img.src = src;
+            img.onload = () => {
+                canvas.width = img.width;
+                canvas.height = img.height;
+                ctx.drawImage(img, 0, 0);
+                const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                const data = imgData.data;
+                const w = canvas.width, h = canvas.height;
+
+                const visited = new Uint8Array(w * h);
+                const stack = [[0, 0], [w - 1, 0], [0, h - 1], [w - 1, h - 1]];
+                const startIdx = 0;
+                const bgR = data[startIdx], bgG = data[startIdx + 1], bgB = data[startIdx + 2];
+                const tolerance = 55;
+
+                while (stack.length > 0) {
+                    const [x, y] = stack.pop();
+                    if (x < 0 || x >= w || y < 0 || y >= h) continue;
+                    const pos = y * w + x;
+                    if (visited[pos]) continue;
+                    visited[pos] = 1;
+
+                    const idx = pos * 4;
+                    const r = data[idx], g = data[idx + 1], b = data[idx + 2];
+                    if (Math.abs(r - bgR) < tolerance &&
+                        Math.abs(g - bgG) < tolerance &&
+                        Math.abs(b - bgB) < tolerance) {
+                        data[idx + 3] = 0;
+                        stack.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
+                    }
+                }
+                ctx.putImageData(imgData, 0, 0);
+                callback(canvas.toDataURL('image/png'));
+            };
+        }
+
+        // Элементы на холсте
+        function createClothElement(src, x, y, width, rotation, zIndex) {
+            const img = document.createElement('img');
+            img.src = src;
+            img.className = 'cloth-item';
+            img.style.left = x + 'px';
+            img.style.top = y + 'px';
+            img.style.width = width + 'px';
+            img.style.zIndex = zIndex;
+            img.dataset.rotation = rotation;
+            img.style.transform = `rotate(${rotation}deg)`;
+
+            img.addEventListener('pointerdown', (e) => {
+                selectItem(img);
+                startDrag(e, img);
+            });
+
+            container.appendChild(img);
+            selectItem(img);
+        }
+
+        function selectItem(el) {
+            if (selectedItem) selectedItem.classList.remove('selected');
+            selectedItem = el;
+            selectedItem.classList.add('selected');
+        }
+
+        function bringToFront() {
+            if (!selectedItem) return;
+            selectedItem.style.zIndex = ++topZIndex;
+        }
+
+        function startDrag(e, el) {
+            e.preventDefault();
+            let startX = e.clientX - el.offsetLeft;
+            let startY = e.clientY - el.offsetTop;
+
+            function onMove(moveEvent) {
+                el.style.left = (moveEvent.clientX - startX) + 'px';
+                el.style.top = (moveEvent.clientY - startY) + 'px';
+            }
+            function onUp() {
+                window.removeEventListener('pointermove', onMove);
+                window.removeEventListener('pointerup', onUp);
+            }
+            window.addEventListener('pointermove', onMove);
+            window.addEventListener('pointerup', onUp);
+        }
+
+        function scaleSelected(factor) {
+            if (!selectedItem) return;
+            selectedItem.style.width = (parseFloat(selectedItem.style.width) * factor) + 'px';
+        }
+
+        function rotateSelected(deg) {
+            if (!selectedItem) return;
+            let rot = (parseFloat(selectedItem.dataset.rotation) || 0) + deg;
+            selectedItem.dataset.rotation = rot;
+            selectedItem.style.transform = `rotate(${rot}deg)`;
+        }
+
+        function deleteSelected() {
+            if (!selectedItem) return;
+            selectedItem.remove();
+            selectedItem = null;
+        }
+
+        function removeBgSelected() {
+            if (!selectedItem) return;
+            stripBackground(selectedItem.src, (newSrc) => {
+                selectedItem.src = newSrc;
+            });
+        }
+
+        // Сохранение и загрузка фитов
+        function saveFit() {
+            const date = dateInput.value;
+            if (!date) return alert('Выбери дату!');
+            const items = Array.from(container.querySelectorAll('.cloth-item')).map(el => ({
+                src: el.src,
+                left: parseFloat(el.style.left),
+                top: parseFloat(el.style.top),
+                width: parseFloat(el.style.width),
+                rotation: parseFloat(el.dataset.rotation) || 0,
+                zIndex: parseInt(el.style.zIndex) || 1
+            }));
+            const tx = db.transaction('fits', 'readwrite');
+            tx.objectStore('fits').put({ date: date, items: items });
+            tx.oncomplete = () => {
+                if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+                renderFitsList();
+            };
+        }
+
+        function loadFit(date) {
+            const tx = db.transaction('fits', 'readonly');
+            tx.objectStore('fits').get(date).onsuccess = (e) => {
+                const record = e.target.result;
+                if (!record) return;
+                container.innerHTML = '';
+                dateInput.value = date;
+                record.items.forEach(item => {
+                    if (item.zIndex > topZIndex) topZIndex = item.zIndex;
+                    createClothElement(item.src, item.left, item.top, item.width, item.rotation, item.zIndex || 1);
+                });
+            };
+        }
+
+        function deleteFit(date) {
+            const tx = db.transaction('fits', 'readwrite');
+            tx.objectStore('fits').delete(date);
+            tx.oncomplete = () => renderFitsList();
+        }
+
+        function renderFitsList() {
+            const list = document.getElementById('fits-list');
+            list.innerHTML = '';
+            const tx = db.transaction('fits', 'readonly');
+            tx.objectStore('fits').getAll().onsuccess = (e) => {
+                const fits = e.target.result.sort((a, b) => a.date.localeCompare(b.date));
+                fits.forEach(fit => {
+                    const div = document.createElement('div');
+                    div.className = 'fit-card';
+                    div.innerHTML = `
+                        <span>📅 <b>${fit.date}</b> (${fit.items.length} вещ.)</span>
+                        <div>
+                            <button onclick="loadFit('${fit.date}')">Открыть</button>
+                            <button onclick="deleteFit('${fit.date}')" style="color:#ff3b30;">🗑</button>
+                        </div>
+                    `;
+                    list.appendChild(div);
+                });
+            };
+        }
+    </script>
+</body>
+</html>
