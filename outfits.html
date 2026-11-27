@@ -1,0 +1,1309 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>outfits</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --surface: rgba(245, 245, 247, 0.72);
+    --surface-solid: #f5f5f7;
+    --border: rgba(0, 0, 0, 0.08);
+    --text: #000000;
+    --text-muted: #6e6e73;
+    --accent: #000000;
+    --accent-text: #ffffff;
+    --glass-blur: blur(24px);
+    --shadow: 0 8px 32px rgba(0, 0, 0, 0.06);
+  }
+
+  [data-theme="dark"] {
+    --bg: #000000;
+    --surface: rgba(24, 24, 27, 0.72);
+    --surface-solid: #141416;
+    --border: rgba(255, 255, 255, 0.12);
+    --text: #ffffff;
+    --text-muted: #98989d;
+    --accent: #ffffff;
+    --accent-text: #000000;
+    --shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding-bottom: 92px;
+    transition: background-color 0.25s ease, color 0.25s ease;
+    overflow-x: hidden;
+  }
+
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px;
+    background: var(--surface);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .brand {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .icon-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    cursor: pointer;
+  }
+
+  /* Clean avatar without ugly wrapper */
+  .header-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    object-fit: cover;
+    display: block;
+    cursor: pointer;
+    border: none;
+    background: transparent;
+  }
+
+  .container {
+    max-width: 540px;
+    margin: 0 auto;
+    padding: 18px 16px;
+  }
+
+  .section {
+    display: none;
+  }
+
+  .section.active {
+    display: block;
+  }
+
+  h1 {
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -0.6px;
+    margin-bottom: 4px;
+  }
+
+  .subtitle {
+    font-size: 14px;
+    color: var(--text-muted);
+    margin-bottom: 18px;
+  }
+
+  /* Buttons & Pills */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 11px 18px;
+    border-radius: 14px;
+    border: none;
+    background: var(--accent);
+    color: var(--accent-text);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.12s ease, opacity 0.15s ease;
+  }
+
+  .btn:active {
+    transform: scale(0.97);
+  }
+
+  .btn-secondary {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+
+  .btn-sm {
+    padding: 8px 12px;
+    font-size: 13px;
+    border-radius: 11px;
+  }
+
+  .btn-full {
+    width: 100%;
+  }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .tab {
+    padding: 8px 16px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-muted);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .tab.active {
+    background: var(--accent);
+    color: var(--accent-text);
+    border-color: var(--accent);
+  }
+
+  /* Grid */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-top: 14px;
+  }
+
+  .card {
+    background: var(--surface);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 10px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card img {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: contain;
+    border-radius: 12px;
+    display: block;
+  }
+
+  .card-meta {
+    margin-top: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .del-badge {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: rgba(0,0,0,0.65);
+    color: #fff;
+    border: none;
+    font-size: 13px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Feed Card */
+  .feed-card {
+    background: var(--surface);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: 14px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow);
+  }
+
+  .feed-author {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .feed-author img {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: none;
+    background: transparent;
+  }
+
+  .feed-author-name {
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .feed-author-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .feed-preview {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+
+  .feed-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .feed-caption {
+    margin-top: 10px;
+    font-size: 14px;
+    line-height: 1.4;
+  }
+
+  .feed-track {
+    margin-top: 8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 12px;
+    background: var(--surface-solid);
+    border: 1px solid var(--border);
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  /* Editor */
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+
+  .canvas-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    gap: 8px;
+  }
+
+  .bg-switch {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  .swatch {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    cursor: pointer;
+  }
+
+  .swatch.active {
+    outline: 2px solid var(--text);
+    outline-offset: 2px;
+  }
+
+  /* Solid Black or White Canvas - NO GRID */
+  .canvas-box {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    border-radius: 22px;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background-color: #ffffff;
+    background-image: none !important;
+    touch-action: none;
+    user-select: none;
+  }
+
+  .canvas-box.bg-black {
+    background-color: #000000;
+  }
+
+  .canvas-box.bg-white {
+    background-color: #ffffff;
+  }
+
+  .canvas-placeholder {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    pointer-events: none;
+    color: #8e8e93;
+    font-size: 14px;
+    padding: 20px;
+  }
+
+  .canvas-item {
+    position: absolute;
+    cursor: grab;
+    transform-origin: center center;
+  }
+
+  .canvas-item.selected {
+    outline: 1.5px dashed #0a84ff;
+    outline-offset: 4px;
+  }
+
+  .canvas-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    pointer-events: none;
+    display: block;
+  }
+
+  .canvas-text-node {
+    padding: 6px 12px;
+    font-size: 20px;
+    font-weight: 700;
+    white-space: nowrap;
+    border-radius: 10px;
+  }
+
+  .handle-resize, .handle-rotate {
+    display: none;
+    position: absolute;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #0a84ff;
+    color: #fff;
+    font-size: 11px;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+  }
+
+  .canvas-item.selected .handle-resize,
+  .canvas-item.selected .handle-rotate {
+    display: flex;
+  }
+
+  .handle-resize {
+    right: -11px;
+    bottom: -11px;
+    cursor: nwse-resize;
+  }
+
+  .handle-rotate {
+    top: -28px;
+    left: 50%;
+    transform: translateX(-50%);
+    cursor: grab;
+  }
+
+  .meta-inputs {
+    margin-top: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .input-field {
+    width: 100%;
+    padding: 11px 14px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 14px;
+    outline: none;
+  }
+
+  .editor-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  /* Profile - clean avatar without ugly shell */
+  .profile-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 24px 16px;
+    background: var(--surface);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+  }
+
+  .profile-avatar {
+    width: 88px;
+    height: 88px;
+    border-radius: 50%;
+    object-fit: cover;
+    display: block;
+    margin-bottom: 12px;
+    border: none;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .profile-name {
+    font-size: 20px;
+    font-weight: 700;
+  }
+
+  .profile-username {
+    font-size: 14px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .profile-note {
+    margin-top: 14px;
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.45;
+  }
+
+  /* Bottom Nav */
+  .bottom-nav {
+    position: fixed;
+    bottom: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: calc(100% - 32px);
+    max-width: 460px;
+    display: flex;
+    justify-content: space-around;
+    padding: 8px;
+    border-radius: 24px;
+    background: var(--surface);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    z-index: 50;
+  }
+
+  .nav-item {
+    flex: 1;
+    padding: 9px 6px;
+    border-radius: 16px;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .nav-item.active {
+    background: var(--accent);
+    color: var(--accent-text);
+  }
+
+  /* Modals */
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(8px);
+    z-index: 100;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal {
+    width: 100%;
+    max-width: 480px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 20px;
+    max-height: 82vh;
+    overflow-y: auto;
+  }
+
+  .modal h3 {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 14px;
+  }
+
+  .cat-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .cat-pill {
+    padding: 8px 14px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 13px;
+    cursor: pointer;
+  }
+
+  .cat-pill.active {
+    background: var(--accent);
+    color: var(--accent-text);
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 36px 16px;
+    color: var(--text-muted);
+    font-size: 14px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">outfits</div>
+  <div class="header-right">
+    <button class="icon-btn" onclick="openModal('settingsModal')" title="Настройки">⚙</button>
+    <img id="headerAvatar" class="header-avatar" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%238e8e93'/%3E%3Ccircle cx='32' cy='24' r='11' fill='%23ffffff'/%3E%3Cpath d='M12 56c2-11 11-16 20-16s18 5 20 16' fill='%23ffffff'/%3E%3C/svg%3E" alt="" onclick="switchTab('profile')">
+  </div>
+</header>
+
+<div class="container">
+  <!-- FEED -->
+  <section id="sec-feed" class="section active">
+    <h1>Лента</h1>
+    <p class="subtitle">Твои outfits в Telegram (скоро — общая соцсеть)</p>
+    <div id="feedList"></div>
+  </section>
+
+  <!-- WARDROBE -->
+  <section id="sec-wardrobe" class="section">
+    <h1>Шкаф</h1>
+    <div class="tabs">
+      <button class="tab active" id="tabItems" onclick="switchWardrobeSub('items')">Вещи</button>
+      <button class="tab" id="tabOutfits" onclick="switchWardrobeSub('outfits')">outfits</button>
+    </div>
+
+    <div id="wardrobeItemsView">
+      <button class="btn btn-full" onclick="openModal('addItemModal')">＋ Добавить вещь</button>
+      <div class="grid" id="itemsGrid"></div>
+    </div>
+
+    <div id="wardrobeOutfitsView" style="display:none;">
+      <div class="grid" id="outfitsGrid"></div>
+    </div>
+  </section>
+
+  <!-- EDITOR -->
+  <section id="sec-editor" class="section">
+    <h1>Редактор</h1>
+    <p class="subtitle">Собери новый outfit</p>
+
+    <div class="canvas-controls">
+      <div class="bg-switch">
+        <span>Холст:</span>
+        <button class="swatch active" id="bgWhiteBtn" style="background:#ffffff;" onclick="setCanvasBg('white')" title="Белый холст"></button>
+        <button class="swatch" id="bgBlackBtn" style="background:#000000;" onclick="setCanvasBg('black')" title="Чёрный холст"></button>
+      </div>
+      <div style="display:flex; gap:6px;">
+        <button class="btn btn-secondary btn-sm" onclick="openPickerModal()">＋ Вещь</button>
+        <button class="btn btn-secondary btn-sm" onclick="openModal('addTextModal')">＋ Текст</button>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <button class="btn btn-secondary btn-sm" onclick="changeLayer(1)">↑ Выше</button>
+      <button class="btn btn-secondary btn-sm" onclick="changeLayer(-1)">↓ Ниже</button>
+      <button class="btn btn-secondary btn-sm" onclick="deleteSelected()">Удалить</button>
+      <button class="btn btn-secondary btn-sm" onclick="clearCanvas()">Очистить</button>
+    </div>
+
+    <div id="canvasBox" class="canvas-box bg-white">
+      <div id="canvasPlaceholder" class="canvas-placeholder">
+        Добавь вещи из шкафа или текст<br>и собери свой outfit
+      </div>
+    </div>
+
+    <div class="meta-inputs">
+      <input type="text" id="outfitNoteInput" class="input-field" placeholder="Подпись или заметка к outfit...">
+      <input type="text" id="outfitTrackInput" class="input-field" placeholder="🎵 Трек (например: Bladee — Be Nice 2 Me)">
+    </div>
+
+    <div class="editor-actions">
+      <button class="btn btn-secondary" onclick="saveOutfitPNG()">Скачать PNG</button>
+      <button class="btn" onclick="saveOutfitToTelegram()">Сохранить в ТГ</button>
+    </div>
+  </section>
+
+  <!-- PROFILE -->
+  <section id="sec-profile" class="section">
+    <h1>Профиль</h1>
+    <div class="profile-card">
+      <img id="profileAvatar" class="profile-avatar" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%238e8e93'/%3E%3Ccircle cx='32' cy='24' r='11' fill='%23ffffff'/%3E%3Cpath d='M12 56c2-11 11-16 20-16s18 5 20 16' fill='%23ffffff'/%3E%3C/svg%3E" alt="">
+      <div id="profileName" class="profile-name">Профиль Telegram</div>
+      <div id="profileUsername" class="profile-username">Открой через Telegram</div>
+      <p class="profile-note">
+        Сейчас все вещи и outfits сохраняются локально в твоём Telegram (CloudStorage / Mini App). В следующих обновлениях лента станет полноценной соцсетью.
+      </p>
+    </div>
+  </section>
+</div>
+
+<!-- Bottom Navigation -->
+<nav class="bottom-nav">
+  <button class="nav-item active" id="nav-feed" onclick="switchTab('feed')">◉ Лента</button>
+  <button class="nav-item" id="nav-wardrobe" onclick="switchTab('wardrobe')">▦ Шкаф</button>
+  <button class="nav-item" id="nav-editor" onclick="switchTab('editor')">✳ Редактор</button>
+  <button class="nav-item" id="nav-profile" onclick="switchTab('profile')">👤 Профиль</button>
+</nav>
+
+<!-- Add Item Modal -->
+<div id="addItemModal" class="modal-backdrop">
+  <div class="modal">
+    <h3>Новая вещь</h3>
+    <div class="cat-pills" id="catPills">
+      <button class="cat-pill active" data-cat="Верх">Верх</button>
+      <button class="cat-pill" data-cat="Низ">Низ</button>
+      <button class="cat-pill" data-cat="Обувь">Обувь</button>
+      <button class="cat-pill" data-cat="Аксессуары">Аксессуары</button>
+    </div>
+    <input type="file" id="itemFileInput" accept="image/*" style="display:none" onchange="handleItemFile(event)">
+    <button class="btn btn-secondary btn-full" style="margin-bottom:10px;" onclick="document.getElementById('itemFileInput').click()">Выбрать фото из галереи</button>
+    <div id="newItemPreviewWrap" style="display:none; margin-bottom:12px; text-align:center;">
+      <img id="newItemPreview" style="max-height:180px; border-radius:12px;">
+    </div>
+    <div style="display:flex; gap:8px;">
+      <button class="btn btn-full" onclick="confirmAddItem()">Добавить в шкаф</button>
+      <button class="btn btn-secondary" onclick="closeModal('addItemModal')">Отмена</button>
+    </div>
+  </div>
+</div>
+
+<!-- Pick Item Modal -->
+<div id="pickItemModal" class="modal-backdrop">
+  <div class="modal">
+    <h3>Выбери вещь</h3>
+    <div class="grid" id="pickerGrid"></div>
+    <button class="btn btn-secondary btn-full" style="margin-top:14px;" onclick="closeModal('pickItemModal')">Закрыть</button>
+  </div>
+</div>
+
+<!-- Add Text Modal -->
+<div id="addTextModal" class="modal-backdrop">
+  <div class="modal">
+    <h3>Добавить текст на холст</h3>
+    <input type="text" id="canvasTextInput" class="input-field" placeholder="Введи текст..." style="margin-bottom:12px;">
+    <div style="display:flex; gap:8px;">
+      <button class="btn btn-full" onclick="confirmAddText()">Добавить</button>
+      <button class="btn btn-secondary" onclick="closeModal('addTextModal')">Отмена</button>
+    </div>
+  </div>
+</div>
+
+<!-- Settings Modal -->
+<div id="settingsModal" class="modal-backdrop">
+  <div class="modal">
+    <h3>Настройки</h3>
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+      <span>Тема</span>
+      <button class="btn btn-secondary btn-sm" id="themeToggleBtn" onclick="toggleTheme()">Светлая</button>
+    </div>
+    <button class="btn btn-full" onclick="closeModal('settingsModal')">Закрыть</button>
+  </div>
+</div>
+
+<script>
+  const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+  if (tg) {
+    tg.ready();
+    tg.expand();
+  }
+
+  let state = {
+    theme: 'light',
+    canvasBg: 'white',
+    items: [],
+    outfits: [],
+    selectedCat: 'Верх',
+    pendingImage: null,
+    canvasNodes: [],
+    selectedNodeId: null
+  };
+
+  // Storage wrapper (Telegram CloudStorage + localStorage fallback)
+  function saveState() {
+    const payload = JSON.stringify({
+      theme: state.theme,
+      items: state.items,
+      outfits: state.outfits
+    });
+    try {
+      localStorage.setItem('outfits_app_v2', payload);
+    } catch (e) {}
+    if (tg && tg.CloudStorage) {
+      try {
+        tg.CloudStorage.setItem('outfits_app_v2', payload);
+      } catch (e) {}
+    }
+  }
+
+  function loadState(callback) {
+    const applyData = (raw) => {
+      if (raw) {
+        try {
+          const parsed = JSON.parse(raw);
+          state.theme = parsed.theme || 'light';
+          state.items = parsed.items || [];
+          state.outfits = parsed.outfits || [];
+        } catch (e) {}
+      }
+      applyTheme(state.theme);
+      renderAll();
+      if (callback) callback();
+    };
+
+    if (tg && tg.CloudStorage) {
+      tg.CloudStorage.getItem('outfits_app_v2', (err, val) => {
+        if (!err && val) {
+          applyData(val);
+        } else {
+          applyData(localStorage.getItem('outfits_app_v2'));
+        }
+      });
+    } else {
+      applyData(localStorage.getItem('outfits_app_v2'));
+    }
+  }
+
+  // Telegram User Info
+  function initTelegramUser() {
+    if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
+      const u = tg.initDataUnsafe.user;
+      const fullName = [u.first_name, u.last_name].filter(Boolean).join(' ') || 'Пользователь';
+      document.getElementById('profileName').textContent = fullName;
+      document.getElementById('profileUsername').textContent = u.username ? '@' + u.username : 'Telegram ID: ' + u.id;
+      if (u.photo_url) {
+        document.getElementById('headerAvatar').src = u.photo_url;
+        document.getElementById('profileAvatar').src = u.photo_url;
+      }
+    }
+  }
+
+  // Theme
+  function applyTheme(t) {
+    state.theme = t;
+    document.documentElement.setAttribute('data-theme', t);
+    document.getElementById('themeToggleBtn').textContent = t === 'dark' ? 'Тёмная' : 'Светлая';
+  }
+
+  function toggleTheme() {
+    applyTheme(state.theme === 'light' ? 'dark' : 'light');
+    saveState();
+  }
+
+  // Navigation
+  function switchTab(tab) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById('sec-' + tab).classList.add('active');
+    document.getElementById('nav-' + tab).classList.add('active');
+  }
+
+  function switchWardrobeSub(sub) {
+    document.getElementById('tabItems').classList.toggle('active', sub === 'items');
+    document.getElementById('tabOutfits').classList.toggle('active', sub === 'outfits');
+    document.getElementById('wardrobeItemsView').style.display = sub === 'items' ? 'block' : 'none';
+    document.getElementById('wardrobeOutfitsView').style.display = sub === 'outfits' ? 'block' : 'none';
+  }
+
+  // Modals
+  function openModal(id) {
+    document.getElementById(id).classList.add('open');
+  }
+  function closeModal(id) {
+    document.getElementById(id).classList.remove('open');
+  }
+
+  // Category Selection
+  document.querySelectorAll('#catPills .cat-pill').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#catPills .cat-pill').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.selectedCat = btn.dataset.cat;
+    });
+  });
+
+  // Add Item with Auto Background Removal (white/light background cleanup)
+  function handleItemFile(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onload = () => {
+        const maxDim = 500;
+        let w = img.width, h = img.height;
+        if (w > maxDim || h > maxDim) {
+          if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+          else { w = Math.round(w * maxDim / h); h = maxDim; }
+        }
+        const c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        const ctx = c.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+
+        // Simple corner-sampled background knockout
+        const imgData = ctx.getImageData(0, 0, w, h);
+        const d = imgData.data;
+        const r0 = d[0], g0 = d[1], b0 = d[2];
+        const tol = 38;
+        for (let i = 0; i < d.length; i += 4) {
+          if (Math.abs(d[i] - r0) < tol && Math.abs(d[i+1] - g0) < tol && Math.abs(d[i+2] - b0) < tol) {
+            d[i+3] = 0;
+          }
+        }
+        ctx.putImageData(imgData, 0, 0);
+        state.pendingImage = c.toDataURL('image/png');
+        document.getElementById('newItemPreview').src = state.pendingImage;
+        document.getElementById('newItemPreviewWrap').style.display = 'block';
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function confirmAddItem() {
+    if (!state.pendingImage) return;
+    state.items.unshift({
+      id: Date.now().toString(),
+      category: state.selectedCat,
+      src: state.pendingImage
+    });
+    state.pendingImage = null;
+    document.getElementById('newItemPreviewWrap').style.display = 'none';
+    document.getElementById('itemFileInput').value = '';
+    closeModal('addItemModal');
+    saveState();
+    renderAll();
+  }
+
+  function deleteItem(id) {
+    state.items = state.items.filter(i => i.id !== id);
+    saveState();
+    renderAll();
+  }
+
+  function deleteOutfit(id) {
+    state.outfits = state.outfits.filter(o => o.id !== id);
+    saveState();
+    renderAll();
+  }
+
+  // Canvas Background (Black or White, no grid)
+  function setCanvasBg(bg) {
+    state.canvasBg = bg;
+    const box = document.getElementById('canvasBox');
+    box.classList.remove('bg-white', 'bg-black');
+    box.classList.add(bg === 'black' ? 'bg-black' : 'bg-white');
+    document.getElementById('bgWhiteBtn').classList.toggle('active', bg === 'white');
+    document.getElementById('bgBlackBtn').classList.toggle('active', bg === 'black');
+    renderCanvas();
+  }
+
+  function openPickerModal() {
+    const grid = document.getElementById('pickerGrid');
+    grid.innerHTML = '';
+    if (!state.items.length) {
+      grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1;">Шкаф пуст. Сначала добавь вещи во вкладке «Шкаф».</div>';
+    } else {
+      state.items.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'card';
+        div.style.cursor = 'pointer';
+        div.innerHTML = `<img src="${item.src}"><div class="card-meta"><span>${item.category}</span></div>`;
+        div.onclick = () => {
+          addNodeToCanvas({ type: 'image', src: item.src });
+          closeModal('pickItemModal');
+        };
+        grid.appendChild(div);
+      });
+    }
+    openModal('pickItemModal');
+  }
+
+  function confirmAddText() {
+    const val = document.getElementById('canvasTextInput').value.trim();
+    if (!val) return;
+    addNodeToCanvas({ type: 'text', text: val });
+    document.getElementById('canvasTextInput').value = '';
+    closeModal('addTextModal');
+  }
+
+  function addNodeToCanvas(opts) {
+    const node = {
+      id: Date.now().toString() + Math.random().toString(36).slice(2, 6),
+      type: opts.type,
+      src: opts.src || null,
+      text: opts.text || '',
+      x: 80,
+      y: 80,
+      width: opts.type === 'image' ? 140 : null,
+      height: opts.type === 'image' ? 140 : null,
+      scale: 1,
+      rotate: 0
+    };
+    state.canvasNodes.push(node);
+    state.selectedNodeId = node.id;
+    renderCanvas();
+  }
+
+  function renderCanvas() {
+    const box = document.getElementById('canvasBox');
+    const placeholder = document.getElementById('canvasPlaceholder');
+    box.querySelectorAll('.canvas-item').forEach(el => el.remove());
+
+    placeholder.style.display = state.canvasNodes.length ? 'none' : 'flex';
+
+    state.canvasNodes.forEach(node => {
+      const el = document.createElement('div');
+      el.className = 'canvas-item' + (node.id === state.selectedNodeId ? ' selected' : '');
+      el.style.left = node.x + 'px';
+      el.style.top = node.y + 'px';
+      el.style.transform = `scale(${node.scale}) rotate(${node.rotate}deg)`;
+
+      if (node.type === 'image') {
+        el.style.width = node.width + 'px';
+        el.style.height = node.height + 'px';
+        const img = document.createElement('img');
+        img.src = node.src;
+        el.appendChild(img);
+      } else {
+        const txt = document.createElement('div');
+        txt.className = 'canvas-text-node';
+        txt.style.color = state.canvasBg === 'black' ? '#ffffff' : '#000000';
+        txt.textContent = node.text;
+        el.appendChild(txt);
+      }
+
+      const resizeHandle = document.createElement('div');
+      resizeHandle.className = 'handle-resize';
+      resizeHandle.textContent = '↘';
+      el.appendChild(resizeHandle);
+
+      const rotateHandle = document.createElement('div');
+      rotateHandle.className = 'handle-rotate';
+      rotateHandle.textContent = '↻';
+      el.appendChild(rotateHandle);
+
+      setupNodeInteractions(el, node, resizeHandle, rotateHandle);
+      box.appendChild(el);
+    });
+  }
+
+  function setupNodeInteractions(el, node, resizeHandle, rotateHandle) {
+    let mode = null;
+    let startX = 0, startY = 0, origX = 0, origY = 0, origScale = 1, origRot = 0;
+
+    const onDown = (e, actionMode) => {
+      e.stopPropagation();
+      const pt = e.touches ? e.touches[0] : e;
+      mode = actionMode;
+      state.selectedNodeId = node.id;
+      startX = pt.clientX;
+      startY = pt.clientY;
+      origX = node.x;
+      origY = node.y;
+      origScale = node.scale;
+      origRot = node.rotate;
+
+      document.querySelectorAll('.canvas-item').forEach(i => i.classList.remove('selected'));
+      el.classList.add('selected');
+
+      window.addEventListener('mousemove', onMove);
+      window.addEventListener('mouseup', onUp);
+      window.addEventListener('touchmove', onMove, { passive: false });
+      window.addEventListener('touchend', onUp);
+    };
+
+    const onMove = (e) => {
+      if (!mode) return;
+      if (e.cancelable) e.preventDefault();
+      const pt = e.touches ? e.touches[0] : e;
+      const dx = pt.clientX - startX;
+      const dy = pt.clientY - startY;
+
+      if (mode === 'drag') {
+        node.x = origX + dx;
+        node.y = origY + dy;
+        el.style.left = node.x + 'px';
+        el.style.top = node.y + 'px';
+      } else if (mode === 'resize') {
+        node.scale = Math.max(0.35, Math.min(3.0, origScale + (dx + dy) / 140));
+        el.style.transform = `scale(${node.scale}) rotate(${node.rotate}deg)`;
+      } else if (mode === 'rotate') {
+        node.rotate = origRot + dx * 1.2;
+        el.style.transform = `scale(${node.scale}) rotate(${node.rotate}deg)`;
+      }
+    };
+
+    const onUp = () => {
+      mode = null;
+      window.removeEventListener('mousemove', onMove);
+      window.removeEventListener('mouseup', onUp);
+      window.removeEventListener('touchmove', onMove);
+      window.removeEventListener('touchend', onUp);
+    };
+
+    el.addEventListener('mousedown', (e) => onDown(e, 'drag'));
+    el.addEventListener('touchstart', (e) => onDown(e, 'drag'), { passive: true });
+    resizeHandle.addEventListener('mousedown', (e) => onDown(e, 'resize'));
+    resizeHandle.addEventListener('touchstart', (e) => onDown(e, 'resize'), { passive: true });
+    rotateHandle.addEventListener('mousedown', (e) => onDown(e, 'rotate'));
+    rotateHandle.addEventListener('touchstart', (e) => onDown(e, 'rotate'), { passive: true });
+  }
+
+  document.getElementById('canvasBox').addEventListener('mousedown', (e) => {
+    if (e.target.id === 'canvasBox') {
+      state.selectedNodeId = null;
+      renderCanvas();
+    }
+  });
+
+  function changeLayer(dir) {
+    const idx = state.canvasNodes.findIndex(n => n.id === state.selectedNodeId);
+    if (idx === -1) return;
+    const newIdx = idx + dir;
+    if (newIdx < 0 || newIdx >= state.canvasNodes.length) return;
+    const [moved] = state.canvasNodes.splice(idx, 1);
+    state.canvasNodes.splice(newIdx, 0, moved);
+    renderCanvas();
+  }
+
+  function deleteSelected() {
+    if (!state.selectedNodeId) return;
+    state.canvasNodes = state.canvasNodes.filter(n => n.id !== state.selectedNodeId);
+    state.selectedNodeId = null;
+    renderCanvas();
+  }
+
+  function clearCanvas() {
+    state.canvasNodes = [];
+    state.selectedNodeId = null;
+    renderCanvas();
+  }
+
+  // Render Canvas to DataURL
+  async function exportCanvasDataURL() {
+    const box = document.getElementById('canvasBox');
+    const rect = box.getBoundingClientRect();
+    const size = 800;
+    const ratio = size / (rect.width || 340);
+
+    const out = document.createElement('canvas');
+    out.width = size;
+    out.height = size;
+    const ctx = out.getContext('2d');
+
+    ctx.fillStyle = state.canvasBg === 'black' ? '#000000' : '#ffffff';
+    ctx.fillRect(0, 0, size, size);
+
+    for (const node of state.canvasNodes) {
+      ctx.save();
+      if (node.type === 'image') {
+        const w = node.width * ratio;
+        const h = node.height * ratio;
+        const cx = node.x * ratio + w / 2;
+        const cy = node.y * ratio + h / 2;
+        ctx.translate(cx, cy);
+        ctx.rotate((node.rotate * Math.PI) / 180);
+        ctx.scale(node.scale, node.scale);
+        const img = await loadImg(node.src);
+        ctx.drawImage(img, -w / 2, -h / 2, w, h);
+      } else {
+        const cx = (node.x + 50) * ratio;
+        const cy = (node.y + 18) * ratio;
+        ctx.translate(cx, cy);
+        ctx.rotate((node.rotate * Math.PI) / 180);
+        ctx.scale(node.scale, node.scale);
+        ctx.font = `700 ${Math.round(20 * ratio)}px -apple-system, BlinkMacSystemFont, sans-serif`;
+        ctx.fillStyle = state.canvasBg === 'black' ? '#ffffff' : '#000000';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(node.text, 0, 0);
+      }
+      ctx.restore();
+    }
+    return out.toDataURL('image/png');
+  }
+
+  function loadImg(src) {
+    return new Promise((res) => {
+      const img = new Image();
+      img.onload = () => res(img);
+      img.src = src;
+    });
+  }
+
+  async function saveOutfitPNG() {
+    if (!state.canvasNodes.length) return;
+    const url = await exportCanvasDataURL();
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'outfit-' + Date.now() + '.png';
+    a.click();
+  }
+
+  async function saveOutfitToTelegram() {
+    if (!state.canvasNodes.length) return;
+    const previewUrl = await exportCanvasDataURL();
+    const note = document.getElementById('outfitNoteInput').value.trim();
+    const track = document.getElementById('outfitTrackInput').value.trim();
+
+    const authorName = document.getElementById('profileName').textContent;
+    const authorAvatar = document.getElementById('profileAvatar').src;
+
+    state.outfits.unshift({
+      id: Date.now().toString(),
+      image: previewUrl,
+      note: note,
+      track: track,
+      authorName: authorName,
+      authorAvatar: authorAvatar,
+      date: new Date().toLocaleDateString('ru-RU')
+    });
+
+    document.getElementById('outfitNoteInput').value = '';
+    document.getElementById('outfitTrackInput').value = '';
+    clearCanvas();
+    saveState();
+    renderAll();
+    switchTab('feed');
+  }
+
+  function renderAll() {
+    // Items
+    const itemsGrid = document.getElementById('itemsGrid');
+    itemsGrid.innerHTML = '';
+    if (!state.items.length) {
+      itemsGrid.innerHTML = '<div class="empty-state" style="grid-column:1/-1;">Добавь первую вещь в шкаф</div>';
+    } else {
+      state.items.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `
+          <button class="del-badge" onclick="deleteItem('${item.id}')">✕</button>
+          <img src="${item.src}">
+          <div class="card-meta"><span>${item.category}</span></div>
+        `;
+        itemsGrid.appendChild(card);
+      });
+    }
+
+    // Outfits in Wardrobe
+    const outfitsGrid = document.getElementById('outfitsGrid');
+    outfitsGrid.innerHTML = '';
+    if (!state.outfits.length) {
+      outfitsGrid.innerHTML = '<div class="empty-state" style="grid-column:1/-1;">Сохранённых outfits пока нет</div>';
+    } else {
+      state.outfits.forEach(o => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `
+          <button class="del-badge" onclick="deleteOutfit('${o.id}')">✕</button>
+          <img src="${o.image}">
+          <div class="card-meta"><span>${o.note || 'outfit'}</span><span>${o.date}</span></div>
+        `;
+        outfitsGrid.appendChild(card);
+      });
+    }
+
+    // Feed
+    const feedList = document.getElementById('feedList');
+    feedList.innerHTML = '';
+    if (!state.outfits.length) {
+      feedList.innerHTML = '<div class="empty-state">Здесь появятся твои сохранённые outfits.<br>Перейди в «Редактор», чтобы собрать первый.</div>';
+    } else {
+      state.outfits.forEach(o => {
+        const fc = document.createElement('div');
+        fc.className = 'feed-card';
+        fc.innerHTML = `
+          <div class="feed-author">
+            <img src="${o.authorAvatar}" alt="">
+            <div>
+              <div class="feed-author-name">${o.authorName}</div>
+              <div class="feed-author-sub">Сохранено в Telegram · ${o.date}</div>
+            </div>
+          </div>
+          <div class="feed-preview">
+            <img src="${o.image}" alt="outfit">
+          </div>
+          ${o.note ? `<div class="feed-caption">${o.note}</div>` : ''}
+          ${o.track ? `<div class="feed-track">🎵 ${o.track}</div>` : ''}
+        `;
+        feedList.appendChild(fc);
+      });
+    }
+  }
+
+  initTelegramUser();
+  loadState();
+</script>
+</body>
+</html>
